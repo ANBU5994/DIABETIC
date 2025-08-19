@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMART HEALTH MONITORING AND GUIDANCE FOR NON COMMUNICABLE DISEASES BY ML</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+    <h1>SMART HEALTH MONITORING AND GUIDANCE FOR NON COMMUNICABLE DISEASES BY ML</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('loginTab')">Login</button>
+            <button class="tab-btn" onclick="showTab('registerTab')">Register</button>
+            <button class="tab-btn" onclick="showTab('predictTab')" id="predictTabBtn" style="display:none;">Predict</button>
+            <button class="tab-btn" onclick="showTab('recordsTab')" id="recordsTabBtn" style="display:none;">Records</button>
+        </div>
+        <div id="loginTab" class="tab-content" style="display:block;">
+            <form id="loginForm">
+                <input name="username" placeholder="Username" required>
+                <input name="password" type="password" placeholder="Password" required>
+                <button type="submit">Login</button>
+            </form>
+            <div id="loginResult"></div>
+        </div>
+        <div id="registerTab" class="tab-content" style="display:none;">
+            <form id="registerForm">
+                <input name="newUsername" placeholder="New Username" required>
+                <input name="newPassword" type="password" placeholder="New Password" required>
+                <input name="passKey" type="password" placeholder="Pass Key (Required: 1234)" required>
+                <button type="submit">Register</button>
+            </form>
+            <div id="registerResult"></div>
+        </div>
+        <div id="predictTab" class="tab-content" style="display:none;">
+            <form id="diabetesForm">
+                <input name="PatientName" placeholder="Patient Name" required>
+                <input name="PatientID" placeholder="Patient ID" required>
+                <input name="Pregnancies" type="number" placeholder="Pregnancies" required>
+                <input name="Glucose" type="number" placeholder="Glucose" required>
+                <input name="BloodPressure" type="number" placeholder="Blood Pressure" required>
+                <input name="SkinThickness" type="number" placeholder="Skin Thickness" required>
+                <input name="Insulin" type="number" placeholder="Insulin" required>
+                <input name="BMI" type="number" step="0.1" placeholder="BMI" required>
+                <input name="DiabetesPedigreeFunction" type="number" step="0.01" placeholder="Diabetes Pedigree Function" required>
+                <input name="Age" type="number" placeholder="Age" required>
+                <button type="submit">Predict</button>
+            </form>
+            <div id="result"></div>
+        </div>
+        <div id="recordsTab" class="tab-content" style="display:none;">
+            <h2>Patient Records</h2>
+            <button onclick="loadPatients()">Load Records</button>
+            <div id="records"></div>
+        </div>
+    </div>
+    <script>
+    let isLoggedIn = false;
+    function showTab(tabId) {
+        document.getElementById('loginTab').style.display = tabId === 'loginTab' ? 'block' : 'none';
+        document.getElementById('registerTab').style.display = tabId === 'registerTab' ? 'block' : 'none';
+        document.getElementById('predictTab').style.display = tabId === 'predictTab' ? 'block' : 'none';
+        document.getElementById('recordsTab').style.display = tabId === 'recordsTab' ? 'block' : 'none';
+        var btns = document.getElementsByClassName('tab-btn');
+        for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.remove('active');
+        }
+        if(tabId === 'loginTab') btns[0].classList.add('active');
+        else if(tabId === 'registerTab') btns[1].classList.add('active');
+        else if(tabId === 'predictTab') btns[2].classList.add('active');
+        else if(tabId === 'recordsTab') btns[3].classList.add('active');
+    }
+
+    // Simple in-memory user store
+    let users = [{username: 'admin', password: 'admin'}];
+
+    document.getElementById('loginForm').onsubmit = function(e) {
+        e.preventDefault();
+        const formData = Object.fromEntries(new FormData(e.target));
+        const user = users.find(u => u.username === formData.username && u.password === formData.password);
+        if(user) {
+            isLoggedIn = true;
+            document.getElementById('loginResult').innerHTML = '<span style="color:green;">Login successful!</span>';
+            document.getElementById('predictTabBtn').style.display = '';
+            document.getElementById('recordsTabBtn').style.display = '';
+            document.getElementById('logoutBtn').style.display = '';
+            showTab('predictTab');
+        } else {
+            document.getElementById('loginResult').innerHTML = '<span style="color:red;">Invalid username or password.</span>';
+        }
+    };
+    function logout() {
+        isLoggedIn = false;
+        document.getElementById('predictTabBtn').style.display = 'none';
+        document.getElementById('recordsTabBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+        showTab('loginTab');
+        document.getElementById('loginResult').innerHTML = '<span style="color:blue;">You have been logged out.</span>';
+    }
+
+    document.getElementById('registerForm').onsubmit = function(e) {
+        e.preventDefault();
+        const formData = Object.fromEntries(new FormData(e.target));
+        if(formData.passKey !== '1234') {
+            document.getElementById('registerResult').innerHTML = '<span style="color:red;">Invalid pass key.</span>';
+            return;
+        }
+        if(users.find(u => u.username === formData.newUsername)) {
+            document.getElementById('registerResult').innerHTML = '<span style="color:red;">Username already exists.</span>';
+            return;
+        }
+        users.push({username: formData.newUsername, password: formData.newPassword});
+        document.getElementById('registerResult').innerHTML = '<span style="color:green;">Registration successful! You can now login.</span>';
+    };
+    </script>
+</div>
+    <div style="display: flex; justify-content: center; margin-top: 30px;">
+        <button class="tab-btn" id="logoutBtn" style="display:none; background:#dc3545; width:160px; font-size:18px;" onclick="logout()">Logout</button>
+    </div>
+    <script src="/static/script.js"></script>
+    <footer style="text-align:center; margin-top:40px; font-size:16px; color:#555;">
+        Developed by ANBAZHAGAN R AI&amp;DS IV YEAR
+    </footer>
+</body>
+</html>
